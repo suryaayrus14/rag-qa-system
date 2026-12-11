@@ -1,0 +1,12 @@
+chromadb>=0.5
+sentence-transformers>=3.0
+rank-bm25>=0.2.2
+openai>=1.40
+pypdf>=4.0
+python-docx>=1.1
+fpdf2>=2.7
+python-dotenv>=1.0
+pandas>=2.0
+matplotlib>=3.8
+ipykernel>=6.29
+reportlab>=4.4.5

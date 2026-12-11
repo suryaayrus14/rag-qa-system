@@ -1,0 +1,378 @@
+{
+  "hr_travel_policy": {
+    "title": "Travel and Expense Policy",
+    "department": "hr",
+    "sensitivity": "internal",
+    "allowed_roles": [
+      "intern",
+      "employee",
+      "hr_manager",
+      "finance_manager",
+      "executive"
+    ],
+    "last_updated": "2026-01-15"
+  },
+  "hr_leave_policy": {
+    "title": "Annual and Parental Leave Policy",
+    "department": "hr",
+    "sensitivity": "internal",
+    "allowed_roles": [
+      "intern",
+      "employee",
+      "hr_manager",
+      "finance_manager",
+      "executive"
+    ],
+    "last_updated": "2026-02-01"
+  },
+  "hr_code_of_conduct": {
+    "title": "Code of Conduct and Ethics",
+    "department": "hr",
+    "sensitivity": "internal",
+    "allowed_roles": [
+      "intern",
+      "employee",
+      "hr_manager",
+      "finance_manager",
+      "executive"
+    ],
+    "last_updated": "2025-11-10"
+  },
+  "hr_onboarding_guide": {
+    "title": "New Hire Onboarding Guide",
+    "department": "hr",
+    "sensitivity": "internal",
+    "allowed_roles": [
+      "intern",
+      "employee",
+      "hr_manager",
+      "finance_manager",
+      "executive"
+    ],
+    "last_updated": "2026-01-20"
+  },
+  "hr_remote_work_policy": {
+    "title": "Hybrid and Remote Work Policy",
+    "department": "hr",
+    "sensitivity": "internal",
+    "allowed_roles": [
+      "intern",
+      "employee",
+      "hr_manager",
+      "finance_manager",
+      "executive"
+    ],
+    "last_updated": "2026-03-01"
+  },
+  "hr_salary_bands": {
+    "title": "Engineering Compensation and Salary Bands 2026",
+    "department": "hr",
+    "sensitivity": "restricted",
+    "allowed_roles": [
+      "hr_manager",
+      "executive"
+    ],
+    "last_updated": "2026-01-05"
+  },
+  "hr_performance_review": {
+    "title": "Performance Review Process",
+    "department": "hr",
+    "sensitivity": "internal",
+    "allowed_roles": [
+      "employee",
+      "hr_manager",
+      "finance_manager",
+      "executive"
+    ],
+    "last_updated": "2025-12-12"
+  },
+  "hr_benefits_overview": {
+    "title": "Employee Benefits Overview",
+    "department": "hr",
+    "sensitivity": "internal",
+    "allowed_roles": [
+      "employee",
+      "hr_manager",
+      "finance_manager",
+      "executive"
+    ],
+    "last_updated": "2026-01-10"
+  },
+  "hr_disciplinary_procedure": {
+    "title": "Disciplinary Action Procedure",
+    "department": "hr",
+    "sensitivity": "confidential",
+    "allowed_roles": [
+      "hr_manager",
+      "executive"
+    ],
+    "last_updated": "2025-10-18"
+  },
+  "fin_expense_procedure": {
+    "title": "Expense Reimbursement Procedure",
+    "department": "finance",
+    "sensitivity": "internal",
+    "allowed_roles": [
+      "employee",
+      "hr_manager",
+      "finance_manager",
+      "executive"
+    ],
+    "last_updated": "2026-01-18"
+  },
+  "fin_corporate_card_policy": {
+    "title": "Corporate Credit Card Policy",
+    "department": "finance",
+    "sensitivity": "internal",
+    "allowed_roles": [
+      "employee",
+      "hr_manager",
+      "finance_manager",
+      "executive"
+    ],
+    "last_updated": "2025-11-30"
+  },
+  "fin_procurement_policy": {
+    "title": "Procurement and Purchasing Policy",
+    "department": "finance",
+    "sensitivity": "internal",
+    "allowed_roles": [
+      "employee",
+      "hr_manager",
+      "finance_manager",
+      "executive"
+    ],
+    "last_updated": "2026-02-10"
+  },
+  "fin_q3_revenue_report": {
+    "title": "Q3 2026 Financial Revenue Report",
+    "department": "finance",
+    "sensitivity": "restricted",
+    "allowed_roles": [
+      "finance_manager",
+      "executive"
+    ],
+    "last_updated": "2026-10-14"
+  },
+  "fin_annual_budget_2026": {
+    "title": "Annual Operating Budget 2026",
+    "department": "finance",
+    "sensitivity": "restricted",
+    "allowed_roles": [
+      "finance_manager",
+      "executive"
+    ],
+    "last_updated": "2026-01-03"
+  },
+  "fin_vendor_payment_terms": {
+    "title": "Vendor Payment Terms and AP Rules",
+    "department": "finance",
+    "sensitivity": "confidential",
+    "allowed_roles": [
+      "finance_manager",
+      "executive"
+    ],
+    "last_updated": "2025-12-05"
+  },
+  "fin_payroll_schedule": {
+    "title": "Monthly Payroll Schedule",
+    "department": "finance",
+    "sensitivity": "confidential",
+    "allowed_roles": [
+      "hr_manager",
+      "finance_manager",
+      "executive"
+    ],
+    "last_updated": "2026-01-02"
+  },
+  "fin_audit_findings_2025": {
+    "title": "Internal Audit Findings 2025",
+    "department": "finance",
+    "sensitivity": "confidential",
+    "allowed_roles": [
+      "finance_manager",
+      "executive"
+    ],
+    "last_updated": "2026-02-22"
+  },
+  "fin_tax_filing_calendar": {
+    "title": "Corporate Tax Filing Calendar",
+    "department": "finance",
+    "sensitivity": "confidential",
+    "allowed_roles": [
+      "finance_manager",
+      "executive"
+    ],
+    "last_updated": "2026-01-12"
+  },
+  "eng_coding_standards": {
+    "title": "Backend Coding Standards",
+    "department": "engineering",
+    "sensitivity": "internal",
+    "allowed_roles": [
+      "intern",
+      "employee",
+      "hr_manager",
+      "finance_manager",
+      "executive"
+    ],
+    "last_updated": "2026-02-14"
+  },
+  "eng_oncall_runbook": {
+    "title": "Production On-Call Runbook",
+    "department": "engineering",
+    "sensitivity": "internal",
+    "allowed_roles": [
+      "employee",
+      "hr_manager",
+      "finance_manager",
+      "executive"
+    ],
+    "last_updated": "2026-03-04"
+  },
+  "eng_incident_response": {
+    "title": "Incident Response Plan",
+    "department": "engineering",
+    "sensitivity": "internal",
+    "allowed_roles": [
+      "employee",
+      "hr_manager",
+      "finance_manager",
+      "executive"
+    ],
+    "last_updated": "2026-01-28"
+  },
+  "eng_deployment_process": {
+    "title": "Production Deployment Process",
+    "department": "engineering",
+    "sensitivity": "internal",
+    "allowed_roles": [
+      "employee",
+      "hr_manager",
+      "finance_manager",
+      "executive"
+    ],
+    "last_updated": "2026-02-19"
+  },
+  "eng_api_design_guidelines": {
+    "title": "REST API Design Guidelines",
+    "department": "engineering",
+    "sensitivity": "internal",
+    "allowed_roles": [
+      "employee",
+      "hr_manager",
+      "finance_manager",
+      "executive"
+    ],
+    "last_updated": "2025-12-18"
+  },
+  "eng_dev_environment_setup": {
+    "title": "Developer Environment Setup",
+    "department": "engineering",
+    "sensitivity": "internal",
+    "allowed_roles": [
+      "intern",
+      "employee",
+      "hr_manager",
+      "finance_manager",
+      "executive"
+    ],
+    "last_updated": "2026-01-08"
+  },
+  "eng_security_architecture": {
+    "title": "Security Architecture and Penetration Testing",
+    "department": "engineering",
+    "sensitivity": "restricted",
+    "allowed_roles": [
+      "executive"
+    ],
+    "last_updated": "2026-03-15"
+  },
+  "eng_tech_roadmap_2027": {
+    "title": "Engineering Technology Roadmap 2027",
+    "department": "engineering",
+    "sensitivity": "restricted",
+    "allowed_roles": [
+      "executive"
+    ],
+    "last_updated": "2026-03-20"
+  },
+  "legal_nda_guidance": {
+    "title": "Non-Disclosure Agreement (NDA) Guidance",
+    "department": "legal",
+    "sensitivity": "internal",
+    "allowed_roles": [
+      "employee",
+      "hr_manager",
+      "finance_manager",
+      "executive"
+    ],
+    "last_updated": "2025-11-05"
+  },
+  "legal_data_privacy_policy": {
+    "title": "Customer Data Privacy and Retention Policy",
+    "department": "legal",
+    "sensitivity": "internal",
+    "allowed_roles": [
+      "intern",
+      "employee",
+      "hr_manager",
+      "finance_manager",
+      "executive"
+    ],
+    "last_updated": "2026-02-05"
+  },
+  "legal_pending_litigation": {
+    "title": "Pending Litigation Summary",
+    "department": "legal",
+    "sensitivity": "confidential",
+    "allowed_roles": [
+      "executive"
+    ],
+    "last_updated": "2026-03-10"
+  },
+  "exec_acquisition_plan": {
+    "title": "Project Northwind Acquisition Plan",
+    "department": "executive",
+    "sensitivity": "restricted",
+    "allowed_roles": [
+      "executive"
+    ],
+    "last_updated": "2026-03-25"
+  },
+  "exec_board_minutes_q3": {
+    "title": "Board of Directors Minutes Q3 2026",
+    "department": "executive",
+    "sensitivity": "restricted",
+    "allowed_roles": [
+      "executive"
+    ],
+    "last_updated": "2026-10-22"
+  },
+  "company_overview": {
+    "title": "ACME Corp Company Overview",
+    "department": "executive",
+    "sensitivity": "public",
+    "allowed_roles": [
+      "intern",
+      "employee",
+      "hr_manager",
+      "finance_manager",
+      "executive"
+    ],
+    "last_updated": "2026-01-01"
+  },
+  "company_holiday_calendar": {
+    "title": "Company Holiday Calendar 2026",
+    "department": "executive",
+    "sensitivity": "public",
+    "allowed_roles": [
+      "intern",
+      "employee",
+      "hr_manager",
+      "finance_manager",
+      "executive"
+    ],
+    "last_updated": "2026-01-01"
+  }
+}

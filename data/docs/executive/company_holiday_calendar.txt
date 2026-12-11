@@ -1,0 +1,9 @@
+# Company Holiday Calendar 2026
+
+## Annual Holidays
+
+ACME Corp observes 12 paid company holidays per calendar year.
+
+## Year-End Shutdown
+
+All global offices are closed for the winter break from 24 December through 1 January.

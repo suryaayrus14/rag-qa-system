@@ -1,0 +1,9 @@
+# Employee Benefits Overview
+
+## Health and Retirement
+
+ACME Corp pays 80% of medical, dental, and vision insurance premiums. The company matches 401k contributions up to 4% of base salary.
+
+## Learning and Wellness
+
+Each full-time employee receives a $1,200 annual learning budget and a $50 monthly wellness allowance.

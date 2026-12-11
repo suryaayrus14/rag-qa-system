@@ -1,0 +1,11 @@
+.venv/
+.env
+__pycache__/
+*.pyc
+chroma_db/
+chroma_experiments/
+traces/
+evals/results.json
+evals/results.md
+.ipynb_checkpoints/
+

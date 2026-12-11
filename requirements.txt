@@ -10,3 +10,4 @@ pandas>=2.0
 matplotlib>=3.8
 ipykernel>=6.29
 reportlab>=4.4.5
+groq>=0.11.0

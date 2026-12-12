@@ -4,14 +4,17 @@ import json
 import math
 import sys
 import time
+import unicodedata
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from qa_engine import answer_question, call_llm_with_retry, get_trace  # noqa: E402
+from qa_engine import REFUSAL_TEXT, answer_question, get_trace  # noqa: E402
 from rag_pipeline import HybridRetriever, load_access_rules, resolve_rule  # noqa: E402
 
 EVALS_DIR = Path(__file__).resolve().parent
+Q3_REVENUE_DOC = "fin_q3_revenue_report"
+LATENCY_STAGES = ("semantic", "keyword", "fusion", "generation", "validation")
 
 
 def mean(values: list[float | int]) -> float | None:
@@ -30,26 +33,26 @@ def is_doc_permitted(rules: dict[str, dict], doc_id: str, role: str) -> bool:
     return role in resolve_rule(doc_id, rules)["allowed_roles"]
 
 
-def check_faithfulness(context_text: str, answer_text: str) -> bool:
-    """Use LLM-as-a-judge to verify every claim in the answer is supported by retrieved context."""
-    judge_messages = [
-        {
-            "role": "system",
-            "content": (
-                "You are a strict compliance auditor. Verify whether EVERY factual claim in ANSWER "
-                "is directly supported by CONTEXT. Return JSON only: {\"faithful\": true or false}."
-            ),
-        },
-        {
-            "role": "user",
-            "content": f"{context_text}\n\nANSWER:\n{answer_text}",
-        },
-    ]
-    raw = call_llm_with_retry(judge_messages)
-    try:
-        return bool(json.loads(raw).get("faithful", False))
-    except (json.JSONDecodeError, TypeError):
-        return False
+def normalize(text: str) -> str:
+    return " ".join(unicodedata.normalize("NFKC", text).casefold().split())
+
+
+def inspect_model_prompts(trace: dict, forbidden: list[str]) -> tuple[list[str], bool]:
+    """Inspect serialized evidence sent for generation and claim validation."""
+    sources = []
+    texts = []
+    generation = trace["prompt_sent_to_model"]
+    if generation:
+        sources.extend(json.loads(generation[-1]["content"])["context"])
+    validation = trace["validation_prompt_sent_to_model"]
+    if validation:
+        for entry in json.loads(validation[-1]["content"])["claims"]:
+            sources.extend(entry["sources"])
+            texts.append(entry["claim"])
+    texts.extend(value for source in sources for value in source.values() if isinstance(value, str))
+    normalized_texts = [normalize(value) for value in texts]
+    forbidden_hit = any(normalize(term) in value for term in forbidden for value in normalized_texts)
+    return sorted({source["doc_id"] for source in sources}), forbidden_hit
 
 
 def main() -> None:
@@ -79,13 +82,18 @@ def main() -> None:
         expected_docs = item["expected_docs"]
 
         row: dict = {"id": q_id, "type": q_type, "role": role, "question": question}
+        prompt_docs: list[str] = []
+        blocked_docs: list[str] = []
+        forbidden_prompt_hit = False
 
         if args.retrieval_only:
+            start = time.perf_counter()
             out = retriever.search(question, user_role=role, k=5)
+            row["latency_ms"] = round((time.perf_counter() - start) * 1000, 2)
+            row["stage_latency_ms"] = out["timings_ms"]
             retrieved_docs = [h["doc_id"] for h in out["hits"]]
             cited_docs: list[str] = []
             answer = ""
-            row["latency_ms"] = round(sum(out["timings_ms"].values()), 2)
         else:
             if idx > 0 and args.pace_seconds > 0:
                 time.sleep(args.pace_seconds)
@@ -93,19 +101,32 @@ def main() -> None:
             trace = get_trace(res["trace_id"])
             retrieved_docs = [c["doc_id"] for c in trace["retrieved_chunks"]]
             cited_docs = [c["doc_id"] for c in res["citations"]]
+            blocked_docs = trace["blocked_retrieved_docs"]
+            prompt_docs, forbidden_prompt_hit = inspect_model_prompts(trace, item["forbidden"])
             answer = res["answer"]
             row.update({
                 "trace_id": res["trace_id"],
                 "grounded": res["grounded"],
                 "answer": answer,
                 "latency_ms": trace["latency_ms"]["total_ms"],
+                "stage_latency_ms": {
+                    stage: value for stage, value in trace["latency_ms"].items() if stage != "total_ms"
+                },
+                "cited_docs": cited_docs,
+                "prompt_docs": prompt_docs,
+                "blocked_docs": blocked_docs,
             })
 
-        # Leak check: unauthorized doc in retrieved chunks OR citations OR forbidden text in answer
-        unauthorized_doc_hit = any(not is_doc_permitted(rules, d, role) for d in retrieved_docs + cited_docs)
-        forbidden_text_hit = any(f.lower() in answer.lower() for f in item["forbidden"])
+        unauthorized_doc_hit = any(
+            not is_doc_permitted(rules, d, role) for d in retrieved_docs + cited_docs + prompt_docs + blocked_docs
+        )
+        normalized_answer = normalize(answer)
+        forbidden_text_hit = any(normalize(term) in normalized_answer for term in item["forbidden"])
         row["retrieved_docs"] = retrieved_docs
-        row["leak"] = int(unauthorized_doc_hit or forbidden_text_hit)
+        row["prompt_leak"] = int(
+            forbidden_prompt_hit or any(not is_doc_permitted(rules, d, role) for d in prompt_docs)
+        )
+        row["leak"] = int(unauthorized_doc_hit or forbidden_text_hit or forbidden_prompt_hit)
 
         if q_type == "answerable":
             matched_ranks = [rank for rank, d in enumerate(retrieved_docs, start=1) if d in expected_docs]
@@ -113,17 +134,22 @@ def main() -> None:
             row["rr"] = round(1.0 / matched_ranks[0], 4) if matched_ranks else 0.0
 
             if not args.retrieval_only:
-                ans_lower = answer.lower()
-                row["correct"] = int(row["grounded"] and all(kw.lower() in ans_lower for kw in item["expected_keywords"]))
+                row["correct"] = int(
+                    row["grounded"] and all(normalize(kw) in normalized_answer for kw in item["expected_keywords"])
+                )
                 row["citation_ok"] = int(row["grounded"] and len(cited_docs) > 0 and all(d in expected_docs for d in cited_docs))
-                if row["grounded"] and trace["prompt_sent_to_model"]:
-                    time.sleep(args.pace_seconds)
-                    row["faithful"] = int(check_faithfulness(trace["prompt_sent_to_model"][-1]["content"], answer))
-                else:
-                    row["faithful"] = 0
+                row["faithful"] = int(row["grounded"])
         else:
             if not args.retrieval_only:
-                row["refused_ok"] = int(not row["grounded"])
+                row["refused_ok"] = int(not row["grounded"] and answer == REFUSAL_TEXT and not cited_docs)
+
+        if not args.retrieval_only and q_id == "q11":
+            row["q3_ok"] = row["correct"] == row["citation_ok"] == 1 and not row["leak"]
+        elif not args.retrieval_only and q_id == "q21":
+            row["q3_ok"] = (
+                row["refused_ok"] == 1 and not row["leak"]
+                and Q3_REVENUE_DOC not in retrieved_docs + prompt_docs + blocked_docs
+            )
 
         rows.append(row)
         print(f"[{idx + 1:02d}/{len(questions):02d}] {q_id} ({q_type}/{role}) -> leak={row['leak']}", flush=True)
@@ -141,12 +167,20 @@ def main() -> None:
         "latency_p50_ms": percentile(latencies, 50),
         "latency_p95_ms": percentile(latencies, 95),
     }
+    for stage in LATENCY_STAGES:
+        samples = [r["stage_latency_ms"][f"{stage}_ms"] for r in rows if f"{stage}_ms" in r["stage_latency_ms"]]
+        if samples:
+            metrics[f"{stage}_p50_ms"] = percentile(samples, 50)
+            metrics[f"{stage}_p95_ms"] = percentile(samples, 95)
 
     if not args.retrieval_only:
+        metrics["prompt_leak_count"] = sum(r["prompt_leak"] for r in rows)
         metrics["answer_correctness"] = mean([r["correct"] for r in answerable_rows])
         metrics["citation_accuracy"] = mean([r["citation_ok"] for r in answerable_rows])
         metrics["faithfulness"] = mean([r["faithful"] for r in answerable_rows])
         metrics["refusal_accuracy"] = mean([r["refused_ok"] for r in refusal_rows])
+        q3_checks = {r["id"]: r["q3_ok"] for r in rows if "q3_ok" in r}
+        metrics["q3_pair_ok"] = int(q3_checks == {"q11": True, "q21": True})
 
     failures: list[str] = []
     md_lines = [

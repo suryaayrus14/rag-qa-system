@@ -4,6 +4,11 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      demonstrate_quality_regression:
+        description: Submit a fixture answer with an unsupported citation so the quality gate fails
+        type: boolean
+        default: false
 
 jobs:
   run-evals:
@@ -31,6 +36,13 @@ jobs:
           pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements.txt
 
+      - name: Verify the quality and permission gate with deterministic fixtures
+        run: python -m evals.test_quality_gate
+
+      - name: Demonstrate a quality regression
+        if: ${{ inputs.demonstrate_quality_regression }}
+        run: python -m evals.test_quality_gate --regression
+
       - name: Ingest company documents into ChromaDB
         run: python rag_pipeline.py ingest
 
@@ -40,7 +52,7 @@ jobs:
           GROQ_MODEL: openai/gpt-oss-120b
         run: python evals/run_evals.py --pace-seconds 2.2
 
-      - name: Upload eval results and execution traces
+      - name: Upload eval results
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -48,4 +60,3 @@ jobs:
           path: |
             evals/results.md
             evals/results.json
-            traces/
